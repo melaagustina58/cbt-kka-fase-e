@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian CBT Koding dan Kecerdasan Artifisial (KKA) Fase E</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1d4ed8;
+            --secondary: #0284c7;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 50px;
+            user-select: none; /* Mencegah seleksi teks saat ujian */
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Card Frame */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        /* Halaman Identitas */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], input[type="number"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        /* Timer Bar Sticky Header */
+        #timer-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #ffffff;
+            border-bottom: 3px solid var(--primary);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .timer-display {
+            font-size: 22px;
+            font-weight: bold;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 2px solid #0284c7;
+        }
+
+        .timer-warning {
+            background: #fee2e2 !important;
+            color: var(--danger) !important;
+            border-color: var(--danger) !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Snippet Kode */
+        pre {
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+        }
+
+        /* Item Soal */
+        .question-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e2e8f0;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        /* Modal Peringatan Anti Curang */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 3px solid var(--danger);
+        }
+
+        .modal-box h2 {
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        /* Loading Spinner Overlay */
+        #loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--primary);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Tabel Panel Guru */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Footer Link Guru */
+        .guru-link {
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        .guru-link button {
+            background: none;
+            border: none;
+            color: #64748b;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY LOADING -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="margin-top: 20px;" id="loading-text">Sedang mengirim jawaban ke server guru...</h3>
+    </div>
+
+    <!-- MODAL PERINGATAN PELANGGARAN -->
+    <div id="warning-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>⚠️ PERINGATAN PELANGGARAN!</h2>
+            <p id="warning-message" style="font-size: 16px; margin-bottom: 20px; font-weight: bold;"></p>
+            <button class="btn" onclick="closeWarningModal()">Saya Mengerti & Kembali Ujian</button>
+        </div>
+    </div>
+
+    <!-- MODAL PANEL GURU -->
+    <div id="guru-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 800px; text-align: left;">
+            <h2>Panel Rekapitulasi Nilai Guru</h2>
+            <div id="guru-login-form">
+                <div class="form-group">
+                    <label>Masukkan Password Guru:</label>
+                    <input type="password" id="guru-pass-input" placeholder="Ketik Password...">
+                </div>
+                <button class="btn" onclick="fetchGuruData()">Masuk Panel</button>
+                <button class="btn btn-secondary" onclick="closeGuruModal()">Batal</button>
+            </div>
+            <div id="guru-content" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>Data Nilai Siswa Terkirim</h3>
+                    <button class="btn" style="width: auto; padding: 8px 16px;" onclick="downloadCSV()">Download Excel / CSV</button>
+                </div>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table id="rekap-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Nama</th>
+                                <th>Kelas</th>
+                                <th>Absen</th>
+                                <th>Skor</th>
+                                <th>Durasi</th>
+                                <th>Langgar</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-secondary" onclick="closeGuruModal()" style="margin-top: 15px;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+
+        <!-- SCREEN 1: IDENTITAS SISWA -->
+        <div id="screen-identity" class="card">
+            <h1 style="text-align: center;">Sumatif Akhir Semester (CBT)</h1>
+            <h3 style="text-align: center; color: var(--secondary); margin-bottom: 25px;">Koding & Kecerdasan Artifisial (KKA) - Fase E</h3>
+            
+            <form id="identity-form" onsubmit="event.preventDefault(); startExam();">
+                <div class="form-group">
+                    <label for="student-name">Nama Lengkap Siswa *</label>
+                    <input type="text" id="student-name" required placeholder="Masukkan Nama Lengkap Anda">
+                </div>
+                <div class="form-group">
+                    <label for="student-class">Kelas *</label>
+                    <input type="text" id="student-class" required placeholder="Contoh: X-1 / X-RPL 2">
+                </div>
+                <div class="form-group">
+                    <label for="student-absen">Nomor Absen *</label>
+                    <input type="number" id="student-absen" required min="1" max="50" placeholder="Contoh: 15">
+                </div>
+                
+                <button type="submit" class="btn">Mulai Ujian Sekarang (Mode Fullscreen)</button>
+            </form>
+
+            <div class="guru-link">
+                <button onclick="openGuruModal()">🔑 Akses Panel Guru</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: SOAL UJIAN -->
+        <div id="screen-quiz" class="hidden">
+            <!-- TIMER STICKY HEADER -->
+            <div id="timer-bar" class="card" style="padding: 15px 25px; margin-bottom: 20px;">
+                <div>
+                    <span id="display-identity" style="font-weight: bold; color: var(--primary);"></span>
+                </div>
+                <div class="timer-display" id="timer-text">60:00</div>
+            </div>
+
+            <form id="quiz-form">
+                <div class="card">
+                    <h2>BAGIAN I: PILIHAN GANDA (Nomor 1 - 30)</h2>
+                    <p style="margin-bottom: 20px; color: #64748b;">Pilihlah satu jawaban yang paling tepat (A, B, C, atau D).</p>
+                    <div id="container-pg"></div>
+                </div>
+
+                <div class="card">
+                    <h2>BAGIAN II: PILIHAN GANDA KOMPLEKS (Nomor 31 - 35)</h2>
+                    <p style="margin-bottom: 20px; color: #64748b;">Pilihlah <b>SATU ATAU LEBIH</b> jawaban yang benar dengan memberi tanda centang pada kotak.</p>
+                    <div id="container-pgk"></div>
+                </div>
+
+                <div class="card">
+                    <h2>BAGIAN III: BENAR / SALAH (Nomor 36 - 40)</h2>
+                    <p style="margin-bottom: 20px; color: #64748b;">Tentukan apakah pernyataan atau analisis kode berikut BENAR atau SALAH.</p>
+                    <div id="container-bs"></div>
+                </div>
+
+                <div class="card">
+                    <button type="button" class="btn" style="background-color: #16a34a;" onclick="confirmSubmit()">Selesaikan Ujian & Kirim Jawaban</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SCREEN 3: TERIMA KASIH (SELESAI) -->
+        <div id="screen-finish" class="card hidden" style="text-align: center; padding: 50px 20px;">
+            <h1 style="color: #16a34a; font-size: 32px; margin-bottom: 15px;">✔ Ujian Selesai!</h1>
+            <p style="font-size: 18px; color: #334155; margin-bottom: 25px;">
+                Terima kasih. Permintaan pengiriman jawaban telah dikirim. Karena koneksi menggunakan mode no-cors, halaman ini tidak dapat membaca konfirmasi langsung dari Google Sheets.<br>
+                Silakan menutup halaman ini atau kembali ke pengawas ujian.
+            </p>
+            <div style="background: #f1f5f9; display: inline-block; padding: 20px; border-radius: 8px; text-align: left; max-width: 400px; width: 100%;">
+                <p><b>Nama Siswa:</b> <span id="res-nama"></span></p>
+                <p><b>Kelas:</b> <span id="res-kelas"></span></p>
+                <p><b>No Absen:</b> <span id="res-absen"></span></p>
+                <p><b>Status Pengerjaan:</b> <span id="res-status"></span></p>
+                <p><b>Jumlah Pelanggaran:</b> <span id="res-langgar"></span> kali</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT LOGIKA APLIKASI -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (GANTI DENGAN URL ANDA)
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzh7SMtAA2PFTnjUb99GDS6QrSGAiu9AT-c5b_0EF-NtBFXrvQfDT9Y6c9yNJ2hRK91Vg/exec";
+
+        // State Aplikasi
+        let studentData = { nama: "", kelas: "", absen: "" };
+        let timerSeconds = 3600; // 60 Menit
+        let timerInterval = null;
+        let violationCount = 0;
+        let examStarted = false;
+        let isSubmitting = false;
+        let fetchedGuruData = [];
+
+        // DATA SOAL MURNI DARI MATERI NOTEBOOK (40 SOAL)
+        const quizQuestions = {
+            pg: [
+                {
+                    q: "Seorang siswa dihadapkan pada masalah penumpukan sampah di sekolah. Ia memecah masalah tersebut menjadi sub-masalah: jenis sampah organik/anorganik, fasilitas tempat sampah, dan kebiasaan siswa. Pilar Berpikir Komputasional yang diterapkan adalah...",
+                    options: ["A. Abstraksi", "B. Dekomposisi", "C. Pengenalan Pola", "D. Perancangan Algoritma"],
+                    ans: "B"
+                },
+                {
+                    q: "Dalam proses menyaring data, seorang programmer mengabaikan warna casing laptop dan fokus pada kapasitas RAM serta Processor untuk mengukur performa komputasi. Proses mengabaikan detail tidak relevan ini disebut...",
+                    options: ["A. Dekomposisi", "B. Abstraksi", "C. Algoritma", "D. Deepfake"],
+                    ans: "B"
+                },
+                {
+                    q: "Pencarian suatu nama dalam daftar kontak HP yang belum terurut harus dilakukan dengan mengecek setiap item satu per satu dari awal sampai akhir. Algoritma ini dikenal sebagai...",
+                    options: ["A. Binary Search", "B. Linear Search", "C. Quick Sort", "D. Bubble Sort"],
+                    ans: "B"
+                },
+                {
+                    q: "Syarat utama agar algoritma Binary Search dapat diterapkan pada suatu sekumpulan data adalah...",
+                    options: ["A. Data harus berupa teks", "B. Data harus berukuran di atas 1.000 item", "C. Data harus sudah terurut (ascending/descending)", "D. Data tidak boleh mengandung angka genap"],
+                    ans: "C"
+                },
+                {
+                    q: "Perhatikan pseudocode berikut:\n\nIF umur >= 17 THEN\n    OUTPUT 'Boleh Masuk'\nELSE\n    OUTPUT 'Tidak Boleh Masuk'\nEND IF\n\nJika variabel umur diisi angka 16, maka output program adalah...",
+                    options: ["A. Boleh Masuk", "B. Tidak Boleh Masuk", "C. Error", "D. Output Kosong"],
+                    ans: "B"
+                },
+                {
+                    q: "Dalam ekosistem Python, standar sistem protokol proposal yang digunakan untuk mengevaluasi ide perbaikan sintaks agar berkembang terstruktur rapi adalah...",
+                    options: ["A. PIP", "B. PEP (Python Enhancement Proposal)", "C. Virtual Environment", "D. ABI"],
+                    ans: "B"
+                },
+                {
+                    q: "Salah satu fakta kritis perkembangan Python 3 dibandingkan Python 2.7 (yang resmi dimatikan pada tahun 2020) adalah...",
+                    options: ["A. Python 3 lebih lambat dibanding Python 2.7", "B. Pembaruan ke Python 3 tidak backward compatible", "C. Python 3 membutuhkan lisensi berbayar", "D. Python 2.7 dapat menjalankan kode Python 3 secara otomatis"],
+                    ans: "B"
+                },
+                {
+                    q: "Perhatikan baris kode Python berikut:\n\nnama = 'Budi'\numur = 15\nprint('Nama saya:', nama, 'Umur:', umur)\n\nFungsi utama perintah print() pada snippet di atas adalah...",
+                    options: ["A. Meminta input dari pengguna melalui keyboard", "B. Menyimpan variabel ke dalam memori komputer", "C. Menampilkan isi variabel dan teks ke layar", "D. Mengubah tipe data integer menjadi string"],
+                    ans: "C"
+                },
+                {
+                    q: "Untuk meminta pengguna memasukkan data teks dari keyboard pada bahasa Python 3, fungsi bawaan yang digunakan adalah...",
+                    options: ["A. scan()", "B. input()", "C. read()", "D. get()"],
+                    ans: "B"
+                },
+                {
+                    q: "Fitur pada versi Python 3.6 yang mempermudah interpolasi variabel ke dalam bentuk string literal yang bersih menggunakan sintaks f'{variabel}' disebut...",
+                    options: ["A. F-Strings", "B. Virtual Environment", "C. Built-in PIP", "D. Dictionary Merge"],
+                    ans: "A"
+                },
+                {
+                    q: "Penggunaan kecerdasan artifisial (KA) untuk memanipulasi gambar, audio, atau video secara sangat realistis sehingga menciptakan adegan palsu orang terkenal disebut...",
+                    options: ["A. Data Mining", "B. Prompt Engineering", "C. Deepfake", "D. Machine Learning"],
+                    ans: "C"
+                },
+                {
+                    q: "Mengapa manusia tetap memikul tanggung jawab etika dan hukum atas pengambilan keputusan yang memanfaatkan sistem Kecerdasan Artifisial (KA)?",
+                    options: ["A. Karena KA bekerja 100% tanpa kesalahan", "B. Karena KA tidak dapat melakukan halusinasi", "C. Karena KA masih sangat mungkin menghasilkan output yang salah, bias, atau halusinasi", "D. Karena KA memiliki kesadaran moral pribadi"],
+                    ans: "C"
+                },
+                {
+                    q: "Istilah 'Computational Thinking' pertama kali dipopulerkan pada tahun 2006 oleh seorang profesor ilmu komputer dari Carnegie Mellon University bernama...",
+                    options: ["A. Donald Knuth", "B. Jeannette M. Wing", "C. Alan Turing", "D. Guido van Rossum"],
+                    ans: "B"
+                },
+                {
+                    q: "Dalam perbandingan kompleksitas waktu pencarian (Time Complexity), kasus terburuk (Worst Case) untuk pencarian biner (Binary Search) adalah...",
+                    options: ["A. O(1)", "B. O(log n)", "C. O(n)", "D. O(n^2)"],
+                    ans: "B"
+                },
+                {
+                    q: "Kompleksitas waktu rata-rata (Average Case) untuk algoritma pengurutan Bubble Sort adalah...",
+                    options: ["A. O(1)", "B. O(log n)", "C. O(n log n)", "D. O(n^2)"],
+                    ans: "D"
+                },
+                {
+                    q: "Teknik instruksi spesifik yang efektif untuk memberikan perintah teks kepada KA Generatif agar mendapatkan hasil output yang berkualitas disebut...",
+                    options: ["A. Debugging", "B. Data Encoding", "C. Prompt Engineering", "D. Storytelling"],
+                    ans: "C"
+                },
+                {
+                    q: "Strategi pengembangan KA yang menempatkan manusia sebagai pusat (centered on human values) guna meningkatkan kualitas hidup pengguna disebut...",
+                    options: ["A. Human-Centered AI", "B. Unsupervised Learning", "C. Deepfake System", "D. Linear Search"],
+                    ans: "A"
+                },
+                {
+                    q: "Pada algoritma Quick Sort, satu elemen yang dipilih sebagai acuan untuk membagi array menjadi bagian kiri (lebih kecil) dan kanan (lebih besar) disebut...",
+                    options: ["A. Root", "B. Pivot", "C. Index", "D. Variable"],
+                    ans: "B"
+                },
+                {
+                    q: "Sintaks penulisan variabel dalam Python yang BENAR di bawah ini adalah...",
+                    options: ["A. 1nama = 'Andi'", "B. nama-lengkap = 'Andi'", "C. nama_siswa = 'Andi'", "D. class = 'X-1'"],
+                    ans: "C"
+                },
+                {
+                    q: "Perhatikan algoritma urutan menyikat gigi: (1) Ambil sikat (2) Beri pasta gigi (3) Sikat gigi (4) Berkumur. Urutan instruksi yang logis dan bertahap ini merupakan contoh penerapan dari...",
+                    options: ["A. Algoritma", "B. Abstraksi", "C. Dekomposisi", "D. Deep Learning"],
+                    ans: "A"
+                },
+                {
+                    q: "Di bawah ini yang BUKAN merupakan 4 pilar utama Berpikir Komputasional adalah...",
+                    options: ["A. Dekomposisi", "B. Pengenalan Pola", "C. Abstraksi", "D. Kodifikasi Data"],
+                    ans: "D"
+                },
+                {
+                    q: "Ketika membuat program biodata diri di Python, perintah mana yang tepat untuk menggabungkan string dan data angka?",
+                    options: ["A. print('Umur saya:' + 15)", "B. print('Umur saya:', 15)", "C. print('Umur saya:' * 15)", "D. input('Umur saya:', 15)"],
+                    ans: "B"
+                },
+                {
+                    q: "Algoritma pencarian biner (Binary Search) membagi ruang pencarian menjadi 2 bagian pada setiap langkahnya dengan menghitung indeks tengah (mid). Rumus mid yang benar adalah...",
+                    options: ["A. (left * right) / 2", "B. (left + right) // 2", "C. right - left", "D. (left + right) * 2"],
+                    ans: "B"
+                },
+                {
+                    q: "Elemen mata pelajaran KKA yang berfokus pada kecakapan memproduksi dan mendiseminasi konten digital dengan memperhatikan etika dan keamanan digital adalah...",
+                    options: ["A. Berpikir Komputasional", "B. Literasi Digital", "C. Analisis Data", "D. Algoritma Pemrograman"],
+                    ans: "B"
+                },
+                {
+                    q: "Subbidang Kecerdasan Artifisial yang menggunakan jaringan saraf tiruan (artificial neural networks) dengan banyak lapisan mendalam untuk mengklasifikasi gambar kompleks adalah...",
+                    options: ["A. Linear Search", "B. Deep Learning", "C. Pseudocode", "D. Flowchart"],
+                    ans: "B"
+                },
+                {
+                    q: "Platform IDE online atau compiler Python yang biasa digunakan dalam pembelajaran koding tanpa perlu instalasi lokal di komputer antara lain...",
+                    options: ["A. Google Colab / Jupyter Notebook", "B. Microsoft Word", "C. Adobe Photoshop", "D. Corel Draw"],
+                    ans: "A"
+                },
+                {
+                    q: "Apabila program Python yang dijalankan mengalami eror sintaks, tindakan sistematis untuk menemukan dan memeperbaiki eror tersebut dinamakan...",
+                    options: ["A. Diseminasi", "B. Debugging", "C. Abstraksi", "D. Prompting"],
+                    ans: "B"
+                },
+                {
+                    q: "Ciri-ciri utama dari sebuah algoritma yang baik menurut standar KKA adalah...",
+                    options: ["A. Berjalan tanpa batas (infinite loop)", "B. Bersifat acak dan tidak logis", "C. Jelas, terstruktur, memiliki input/output, dan memiliki kondisi selesai", "D. Hanya bisa dijalankan oleh mesin superkomputer"],
+                    ans: "C"
+                },
+                {
+                    q: "Paradigma pemrograman yang mendukung struktur berbasis objek dan class dalam Python disebut paradigma...",
+                    options: ["A. Procedural", "B. Functional", "C. Object-Oriented Programming (OOP)", "D. Declarative"],
+                    ans: "C"
+                },
+                {
+                    q: "Dalam pembelajaran Berpikir Komputasional, metode kegiatan tanpa menggunakan komputer/perangkat digital dinamakan pembelajaran...",
+                    options: ["A. Plugged", "B. Unplugged", "C. Online", "D. Virtual"],
+                    ans: "B"
+                }
+            ],
+            pgk: [
+                {
+                    q: "Manakah di antara pilihan berikut yang merupakan 4 pilar utama dalam Berpikir Komputasional? (Pilih semua yang benar)",
+                    options: [
+                        "A. Dekomposisi (Decomposition)",
+                        "B. Pengenalan Pola (Pattern Recognition)",
+                        "C. Abstraksi (Abstraction)",
+                        "D. Pengkodean Manual (Manual Coding)"
+                    ],
+                    ans: ["A", "B", "C"]
+                },
+                {
+                    q: "Manakah pernyataan yang BENAR mengenai Algoritma Pencarian (Search Algorithm)? (Pilih semua yang benar)",
+                    options: [
+                        "A. Linear Search bekerja dengan mengecek elemen satu per satu dari awal.",
+                        "B. Binary Search memerlukan data yang sudah terurut.",
+                        "C. Binary Search memiliki kompleksitas waktu kasus terburuk O(log n).",
+                        "D. Linear Search tidak bisa digunakan pada data yang belum terurut."
+                    ],
+                    ans: ["A", "B", "C"]
+                },
+                {
+                    q: "Manakah fitur dan pilar utama keunggulan ekosistem bahasa Python 3? (Pilih semua yang benar)",
+                    options: [
+                        "A. Mudah dimengerti karena sintaks menyerupai bahasa manusia",
+                        "B. Sepenuhnya 100% Gratis dan Open-Source",
+                        "C. Mendukung multi-paradigma (Prosedural, OOP, Fungsional)",
+                        "D. Otomatis kompatibel sepenuhnya dengan semua kode Python 2.7 tanpa diubah"
+                    ],
+                    ans: ["A", "B", "C"]
+                },
+                {
+                    q: "Manakah yang termasuk isu-isu etika penting dalam pemanfaatan Kecerdasan Artifisial (KA)? (Pilih semua yang benar)",
+                    options: [
+                        "A. Perlindungan Privasi Data Pribadi",
+                        "B. Bias dan Diskriminasi Algoritma",
+                        "C. Transparansi & Akuntabilitas Keputusan KA",
+                        "D. Keharusan percaya 100% pada semua output KA tanpa konfirmasi"
+                    ],
+                    ans: ["A", "B", "C"]
+                },
+                {
+                    q: "Manakah di antara algoritma pengurutan (Sorting Algorithm) berikut yang memiliki kompleksitas waktu rata-rata O(n log n)? (Pilih semua yang benar)",
+                    options: [
+                        "A. Quick Sort",
+                        "B. Merge Sort",
+                        "C. Bubble Sort",
+                        "D. Linear Search"
+                    ],
+                    ans: ["A", "B"]
+                }
+            ],
+            bs: [
+                {
+                    q: "Pernyataan: 'Abstraksi adalah proses memecah masalah besar menjadi bagian-bagian kecil yang lebih mudah dikelola.'",
+                    ans: "Salah" // Penjelasan: Memecah masalah adalah Dekomposisi.
+                },
+                {
+                    q: "Analisis Kode Python:\n\nangka = '10'\nprint(angka + 5)\n\nPernyataan: Kode Python di atas akan menghasilkan output angka 15 secara normal.",
+                    ans: "Salah" // Penjelasan: TypeError karena mengabaikan konversi str ke int (angka adalah string).
+                },
+                {
+                    q: "Pernyataan: 'Pembaruan dari Python 2.7 ke Python 3 bersifat backward-compatible sehingga semua kode lama pasti berjalan di Python 3.'",
+                    ans: "Salah" // Penjelasan: Python 3 tidak backward compatible dengan 2.7.
+                },
+                {
+                    q: "Pernyataan: 'Sistem AI berbasis Human-Centered menekankan agar teknologi KA digunakan untuk membantu dan memberdayakan manusia, bukan menggantikan tanggung jawab moral manusia.'",
+                    ans: "Benar"
+                },
+                {
+                    q: "Analisis Pseudocode:\n\nFOR i FROM 0 TO 4 DO\n    PRINT i\nENDFOR\n\nPernyataan: Pseudocode perulangan di atas akan mencetak nilai 0, 1, 2, 3, 4.",
+                    ans: "Benar"
+                }
+            ]
+        };
+
+        // RENDER SOAL KE HALAMAN
+        function renderQuiz() {
+            // Render PG
+            const containerPG = document.getElementById("container-pg");
+            containerPG.innerHTML = "";
+            quizQuestions.pg.forEach((item, index) => {
+                const qNum = index + 1;
+                let html = `<div class="question-item">
+                    <div class="question-text">${qNum}. ${escapeHTML(item.q)}</div>`;
+                item.options.forEach(opt => {
+                    const optKey = opt.charAt(0);
+                    html += `<label class="option-label">
+                        <input type="radio" name="q_${qNum}" value="${optKey}">
+                        <span>${escapeHTML(opt)}</span>
+                    </label>`;
+                });
+                html += `</div>`;
+                containerPG.innerHTML += html;
+            });
+
+            // Render PGK
+            const containerPGK = document.getElementById("container-pgk");
+            containerPGK.innerHTML = "";
+            quizQuestions.pgk.forEach((item, index) => {
+                const qNum = index + 31;
+                let html = `<div class="question-item">
+                    <div class="question-text">${qNum}. ${escapeHTML(item.q)}</div>`;
+                item.options.forEach(opt => {
+                    const optKey = opt.charAt(0);
+                    html += `<label class="option-label">
+                        <input type="checkbox" name="q_${qNum}" value="${optKey}">
+                        <span>${escapeHTML(opt)}</span>
+                    </label>`;
+                });
+                html += `</div>`;
+                containerPGK.innerHTML += html;
+            });
+
+            // Render BS
+            const containerBS = document.getElementById("container-bs");
+            containerBS.innerHTML = "";
+            quizQuestions.bs.forEach((item, index) => {
+                const qNum = index + 36;
+                let html = `<div class="question-item">
+                    <div class="question-text">${qNum}. ${escapeHTML(item.q)}</div>
+                    <label class="option-label">
+                        <input type="radio" name="q_${qNum}" value="Benar">
+                        <span>BENAR</span>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="q_${qNum}" value="Salah">
+                        <span>SALAH</span>
+                    </label>
+                </div>`;
+                containerBS.innerHTML += html;
+            });
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        }
+
+        // MEMULAI UJIAN
+        function startExam() {
+            const nama = document.getElementById("student-name").value.trim();
+            const kelas = document.getElementById("student-class").value.trim();
+            const absen = document.getElementById("student-absen").value.trim();
+
+            if (!nama || !kelas || !absen) {
+                alert("Harap isi semua kolom identitas!");
+                return;
+            }
+
+            studentData = { nama, kelas, absen };
+            document.getElementById("display-identity").innerText = `${nama} (${kelas}) - No. Absen: ${absen}`;
+
+            // Aktifkan Fullscreen jika didukung
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log("Fullscreen ditolak atau tidak didukung.");
+                });
+            }
+
+            // Pindah Screen
+            document.getElementById("screen-identity").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+
+            renderQuiz();
+            startTimer();
+            setupSecurityListeners();
+            examStarted = true;
+        }
+
+        // TIMER COUNTDOWN
+        function startTimer() {
+            const timerDisplay = document.getElementById("timer-text");
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                let m = Math.floor(timerSeconds / 60);
+                let s = timerSeconds % 60;
+
+                timerDisplay.innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+
+                // Peringatan 5 menit terakhir
+                if (timerSeconds <= 300) {
+                    timerDisplay.classList.add("timer-warning");
+                }
+
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktu Ujian Habis! Jawaban Anda akan otomatis dikirim.");
+                    processSubmission("Waktu Habis");
+                }
+            }, 1000);
+        }
+
+        // SISTEM ANTI CURANG
+        function setupSecurityListeners() {
+            let debounceTimer;
+
+            function triggerViolation(reason) {
+                if (!examStarted || isSubmitting) return;
+
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    violationCount++;
+                    const msg = `PERINGATAN PELANGGARAN KE-${violationCount}: Dilarang meninggalkan halaman ujian atau membuka tab lain! (${reason})`;
+                    document.getElementById("warning-message").innerText = msg;
+                    document.getElementById("warning-modal").style.display = "flex";
+
+                    // Pelanggaran hanya dicatat dan diperingatkan.
+                    // Tidak ada batas maksimum dan ujian tidak dikunci otomatis.
+                }, 300);
+            }
+
+            // Mencegah Pindah Tab / Minimalisir Layar
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    triggerViolation("Pindah Tab / Browser Tersembunyi");
+                }
+            });
+
+            // Mencegah Hilang Fokus Window
+            window.addEventListener("blur", () => {
+                triggerViolation("Layar Ujian Kehilangan Fokus");
+            });
+        }
+
+        function closeWarningModal() {
+            document.getElementById("warning-modal").style.display = "none";
+        }
+
+        // EVALUASI JAWABAN & SUBMIT
+        function confirmSubmit() {
+            if (confirm("Apakah Anda yakin ingin menyelesaikan ujian dan mengirim jawaban?")) {
+                processSubmission("Normal");
+            }
+        }
+
+        function processSubmission(statusSelesai) {
+            if (isSubmitting) return;
+            if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(GOOGLE_SCRIPT_URL)) {
+                alert("URL Google Apps Script belum benar. Hubungi guru/pengawas.");
+                return;
+            }
+            isSubmitting = true;
+            clearInterval(timerInterval);
+
+            // Hitung Skor
+            let totalCorrect = 0;
+            let totalQuestions = 40;
+            let detailJawaban = {};
+
+            // 1. Evaluasi PG (1-30)
+            quizQuestions.pg.forEach((item, index) => {
+                const qNum = index + 1;
+                const selected = document.querySelector(`input[name="q_${qNum}"]:checked`);
+                const val = selected ? selected.value : "";
+                detailJawaban[`Q${qNum}`] = val;
+                if (val === item.ans) totalCorrect++;
+            });
+
+            // 2. Evaluasi PGK (31-35)
+            quizQuestions.pgk.forEach((item, index) => {
+                const qNum = index + 31;
+                const checkboxes = document.querySelectorAll(`input[name="q_${qNum}"]:checked`);
+                const vals = Array.from(checkboxes).map(c => c.value).sort();
+                detailJawaban[`Q${qNum}`] = vals;
+                
+                const correctAns = [...item.ans].sort();
+                if (JSON.stringify(vals) === JSON.stringify(correctAns)) {
+                    totalCorrect++;
+                }
+            });
+
+            // 3. Evaluasi BS (36-40)
+            quizQuestions.bs.forEach((item, index) => {
+                const qNum = index + 36;
+                const selected = document.querySelector(`input[name="q_${qNum}"]:checked`);
+                const val = selected ? selected.value : "";
+                detailJawaban[`Q${qNum}`] = val;
+                if (val === item.ans) totalCorrect++;
+            });
+
+            // Kalkulasi Skor Akhir (Skala 0-100)
+            const finalScore = Math.round((totalCorrect / totalQuestions) * 100);
+
+            // Hitung Durasi Pengerjaan
+            const usedSeconds = 3600 - timerSeconds;
+            const durasiMin = Math.floor(usedSeconds / 60);
+            const durasiSec = usedSeconds % 60;
+            const durasiStr = `${durasiMin} Menit ${durasiSec} Detik`;
+
+            // Data Payload
+            const payload = {
+                nama: studentData.nama,
+                kelas: studentData.kelas,
+                absen: studentData.absen,
+                skor: finalScore,
+                durasi: durasiStr,
+                pelanggaran: violationCount,
+                status: statusSelesai,
+                jawaban: detailJawaban
+            };
+
+            // Tampilkan Overlay Loading
+            document.getElementById("loading-overlay").style.display = "flex";
+
+            // Kirim Data via Fetch POST (mode: no-cors)
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                // text/plain termasuk CORS-safelisted content type sehingga menghindari preflight.
+                // Apps Script doPost dapat membaca JSON melalui e.postData.contents.
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                showFinishScreen(payload);
+            })
+            .catch(err => {
+                console.error("Gagal mengirim:", err);
+                // Tetap tampilkan layar selesai meski terindikasi no-cors
+                showFinishScreen(payload);
+            });
+        }
+
+        function showFinishScreen(data) {
+            document.getElementById("loading-overlay").style.display = "none";
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("screen-finish").classList.remove("hidden");
+
+            document.getElementById("res-nama").innerText = data.nama;
+            document.getElementById("res-kelas").innerText = data.kelas;
+            document.getElementById("res-absen").innerText = data.absen;
+            document.getElementById("res-status").innerText = data.status;
+            document.getElementById("res-langgar").innerText = data.pelanggaran;
+
+            // Keluar dari Fullscreen jika aktif
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // LOGIKA PANEL GURU
+        function openGuruModal() {
+            document.getElementById("guru-modal").style.display = "flex";
+        }
+
+        function closeGuruModal() {
+            document.getElementById("guru-modal").style.display = "none";
+        }
+
+        function fetchGuruData() {
+            const pass = document.getElementById("guru-pass-input").value;
+            if (!pass) {
+                alert("Harap masukkan password!");
+                return;
+            }
+
+            document.getElementById("loading-text").innerText = "Menarik data nilai dari server Google Sheets...";
+            document.getElementById("loading-overlay").style.display = "flex";
+
+            fetch(`${GOOGLE_SCRIPT_URL}?password=${encodeURIComponent(pass)}`)
+            .then(res => res.json())
+            .then(res => {
+                document.getElementById("loading-overlay").style.display = "none";
+                if (res.status === "success") {
+                    fetchedGuruData = res.data;
+                    renderGuruTable(res.data);
+                    document.getElementById("guru-login-form").classList.add("hidden");
+                    document.getElementById("guru-content").classList.remove("hidden");
+                } else {
+                    alert(res.message);
+                }
+            })
+            .catch(err => {
+                document.getElementById("loading-overlay").style.display = "none";
+                alert("Gagal menarik data: Check URL Web App Anda!");
+            });
+        }
+
+        function renderGuruTable(data) {
+            const tbody = document.querySelector("#rekap-table tbody");
+            tbody.innerHTML = "";
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">Belum ada siswa yang mengirim ujian.</td></tr>`;
+                return;
+            }
+
+            data.forEach(row => {
+                const cell = value => escapeHTML(String(value ?? "-"));
+                tbody.innerHTML += `<tr>
+                    <td>${cell(row["Waktu Submit"])}</td>
+                    <td>${cell(row["Nama Lengkap"])}</td>
+                    <td>${cell(row["Kelas"])}</td>
+                    <td>${cell(row["Nomor Absen"])}</td>
+                    <td><b>${cell(row["Skor Akhir (0-100)"])}</b></td>
+                    <td>${cell(row["Durasi Pengerjaan"])}</td>
+                    <td>${cell(row["Jumlah Pelanggaran"] ?? 0)}</td>
+                    <td>${cell(row["Status Selesai"])}</td>
+                </tr>`;
+            });
+        }
+
+        function downloadCSV() {
+            if (fetchedGuruData.length === 0) {
+                alert("Tidak ada data untuk diunduh!");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            const headers = Object.keys(fetchedGuruData[0]).join(",");
+            csvContent += headers + "\r\n";
+
+            fetchedGuruData.forEach(row => {
+                const values = Object.values(row).map(val => { const safe = String(val ?? "").replace(/^[=+@\\-]/, "'").replace(/"/g, '""'); return `"${safe}"`; }).join(",");
+                csvContent += values + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Nilai_KKA_Fase_E_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
